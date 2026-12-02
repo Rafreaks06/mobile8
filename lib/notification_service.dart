@@ -11,6 +11,11 @@ import 'package:mobile8/notification_detail_screen.dart';
 /// dari luar widget (misalnya saat notifikasi di-klik).
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+/// Gambar dari notifikasi terakhir (diisi saat pesan FCM diterima).
+/// Home menampilkan gambar ini di atas kartu FCM Token.
+final ValueNotifier<String?> latestNotificationImage =
+    ValueNotifier<String?>(null);
+
 /// HANDLER BACKGROUND / TERMINATED
 /// - Wajib fungsi top-level (di luar class).
 /// - Wajib diberi @pragma('vm:entry-point') agar tidak dibuang saat build release.
@@ -115,6 +120,12 @@ class NotificationService {
     final notification = message.notification;
     if (notification == null) return;
 
+    // Simpan gambar notifikasi supaya langsung muncul di Home.
+    final imageUrl = notification.imageUrl;
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      latestNotificationImage.value = imageUrl;
+    }
+
     await _localNotif.show(
       id: notification.hashCode,
       title: notification.title,
@@ -133,17 +144,24 @@ class NotificationService {
     );
   }
 
-  /// Gabungkan title, body, dan data menjadi satu Map.
+  /// Gabungkan title, body, gambar, dan data menjadi satu Map.
   static Map<String, dynamic> _messageToMap(RemoteMessage message) {
     return {
       'title': message.notification?.title ?? '-',
       'body': message.notification?.body ?? '-',
       ...message.data,
+      'image': message.notification?.imageUrl,
     };
   }
 
   /// Buka halaman detail notifikasi.
   static void _openDetail(Map<String, dynamic> data) {
+    // Ingat gambar notifikasi supaya tampil juga di Home.
+    final image = data['image'];
+    if (image is String && image.isNotEmpty) {
+      latestNotificationImage.value = image;
+    }
+
     void push() {
       navigatorKey.currentState?.push(
         MaterialPageRoute(
@@ -160,4 +178,3 @@ class NotificationService {
     }
   }
 }
-

@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile8/fcm_token_card.dart';
+import 'package:mobile8/notification_service.dart';
 
 class UserInfoScreen extends StatefulWidget {
   final User user;
@@ -77,6 +78,55 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                         const SizedBox(height: 8),
                         Text('Terakhir Login: ${widget.user.metadata.lastSignInTime.toString()}'),
                         const SizedBox(height: 16),
+                        // Gambar notifikasi terakhir, di atas kartu FCM Token.
+                        // Muncul saat server Python kirim notifikasi bergambar.
+                        ValueListenableBuilder<String?>(
+                          valueListenable: latestNotificationImage,
+                          builder: (context, imageUrl, _) {
+                            if (imageUrl == null || imageUrl.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Gambar notifikasi terakhir:',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 8),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: SizedBox(
+                                    height: 180,
+                                    width: double.infinity,
+                                    child: Image.network(
+                                      imageUrl,
+                                      fit: BoxFit.cover,
+                                      loadingBuilder:
+                                          (context, child, loadingProgress) {
+                                        if (loadingProgress == null) {
+                                          return child;
+                                        }
+                                        return const Center(
+                                          child: Padding(
+                                            padding: EdgeInsets.all(16.0),
+                                            child: CircularProgressIndicator(),
+                                          ),
+                                        );
+                                      },
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return const Text(
+                                            'Gambar tidak bisa dimuat');
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+                            );
+                          },
+                        ),
                         const FcmTokenCard(), // Menampilkan FCM Token
                       ],
                     ),
