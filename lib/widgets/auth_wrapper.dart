@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../screens/login_screen.dart';
-import '../screens/user_info_screen.dart';
+import '../screens/dashboard_screen.dart';
 
 class AuthWrapper extends StatelessWidget {
   const AuthWrapper({Key? key}) : super(key: key);
@@ -17,9 +17,12 @@ class AuthWrapper extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        // Jika terdapat data user (sudah login), tampilkan halaman info
+        // Jika terdapat data user (sudah login), tampilkan Dashboard.
         if (snapshot.hasData) {
-          return UserInfoScreen(user: snapshot.data!);
+          return DashboardScreen(
+            key: ValueKey(snapshot.data!.uid),
+            user: snapshot.data!,
+          );
         }
         // Jika tidak ada data user, tampilkan halaman login
         return const LoginScreen();
