@@ -5,6 +5,7 @@ import 'package:mobile8/api/api_service.dart';
 import 'package:mobile8/fcm_token_card.dart';
 import 'package:mobile8/models/user_profile.dart';
 import 'package:mobile8/notification_service.dart';
+import 'package:mobile8/screens/profile_screen.dart';
 
 /// Dashboard setelah login, pengganti UserInfoScreen.
 ///
@@ -60,6 +61,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _retry() {
     setState(() => _profileFuture = _syncWithBackend());
+  }
+
+  Future<void> _openProfile(UserProfile profile) async {
+    final updated = await Navigator.push<UserProfile>(
+      context,
+      MaterialPageRoute(builder: (_) => ProfileScreen(profile: profile)),
+    );
+    if (updated != null && mounted) {
+      setState(() => _profileFuture = Future.value(updated));
+    }
   }
 
   Future<void> _logout() async {
@@ -172,10 +183,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (!profile.isComplete)
           Card(
             color: Colors.orange.shade50,
-            child: const ListTile(
-              leading: Icon(Icons.info, color: Colors.orange),
-              title: Text('Lengkapi profil Anda'),
-              subtitle: Text('NIM dan Program Studi belum diisi'),
+            child: ListTile(
+              leading: const Icon(Icons.info, color: Colors.orange),
+              title: const Text('Lengkapi profil Anda'),
+              subtitle: const Text('NIM dan Program Studi belum diisi'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _openProfile(profile),
             ),
           ),
         Card(
@@ -187,6 +200,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _row('Angkatan', profile.angkatan?.toString()),
               _row('No. HP', profile.phone),
               _row('Role', profile.role),
+              ListTile(
+                trailing: const Icon(Icons.edit),
+                title: const Text('Ubah profil'),
+                onTap: () => _openProfile(profile),
+              ),
             ],
           ),
         ),
