@@ -5,6 +5,7 @@ import 'package:mobile8/api/api_service.dart';
 import 'package:mobile8/fcm_token_card.dart';
 import 'package:mobile8/models/user_profile.dart';
 import 'package:mobile8/notification_service.dart';
+import 'package:mobile8/screens/inbox_screen.dart';
 import 'package:mobile8/screens/profile_screen.dart';
 
 /// Dashboard setelah login, pengganti UserInfoScreen.
@@ -73,6 +74,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  Future<void> _openInbox() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const InboxScreen()),
+    );
+    if (mounted) await _loadUnread();
+  }
+
   Future<void> _logout() async {
     // Hapus device sebelum signOut karena request backend butuh ID token.
     try {
@@ -112,6 +121,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         title: const Text('Dashboard'),
         actions: [
+          IconButton(
+            tooltip: 'Kotak Masuk',
+            onPressed: _openInbox,
+            icon: Badge(
+              isLabelVisible: _unread > 0,
+              label: Text('$_unread'),
+              child: const Icon(Icons.notifications),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,
@@ -216,6 +234,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             subtitle: Text(
               _unread > 0 ? '$_unread belum dibaca' : 'Semua sudah dibaca',
             ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _openInbox,
           ),
         ),
         const SizedBox(height: 8),
