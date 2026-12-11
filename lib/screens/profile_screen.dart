@@ -17,7 +17,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.profile.name);
   late final _nim = TextEditingController(text: widget.profile.nim);
-  late final _prodi = TextEditingController(text: widget.profile.prodi);
+  String? _selectedProdi;
+  late final Future<List<String>> _prodiFuture;
   late final _angkatan =
       TextEditingController(text: widget.profile.angkatan?.toString());
   late final _phone = TextEditingController(text: widget.profile.phone);
@@ -25,6 +26,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _saving = false;
   String? _error;
   Map<String, String> _serverErrors = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedProdi = widget.profile.prodi;
+    _prodiFuture = ApiService.getProdiList();
+  }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -38,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final updated = await ApiService.updateProfile(
         name: _name.text.trim(),
         nim: _nim.text.trim(),
-        prodi: _prodi.text.trim(),
+        prodi: _selectedProdi ?? '',
         angkatan: int.tryParse(_angkatan.text.trim()),
         phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
       );
@@ -60,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _nim, _prodi, _angkatan, _phone]) {
+    for (final controller in [_name, _nim, _angkatan, _phone]) {
       controller.dispose();
     }
     super.dispose();
@@ -108,14 +116,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
               validator: _required,
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _prodi,
-              decoration: InputDecoration(
-                labelText: 'Program Studi',
-                border: const OutlineInputBorder(),
-                errorText: _serverErrors['prodi'],
-              ),
-              validator: _required,
+            FutureBuilder<List<String>>(
+              future: _prodiFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const LinearProgressIndicator();
+                }
+                if (snapshot.hasError) {
+                  return Text(
+                    'Gagal memuat daftar prodi: ${snapshot.error}',
+                    style: const TextStyle(color: Colors.red),
+                  );
+                }
+
+                final items = List<String>.from(snapshot.data ?? []);
+                // Profil lama mungkin berisi prodi di luar daftar tetap.
+                // Tampilkan dulu agar dropdown tidak error; backend akan
+                // menolaknya saat disimpan sampai user memilih prodi valid.
+                if (_selectedProdi != null &&
+                    _selectedProdi!.isNotEmpty &&
+                    !items.contains(_selectedProdi)) {
+                  items.insert(0, _selectedProdi!);
+                }
+
+                return DropdownButtonFormField<String>(
+                  initialValue: _selectedProdi,
+                  decoration: InputDecoration(
+                    labelText: 'Program Studi',
+                    border: const OutlineInputBorder(),
+                    errorText: _serverErrors['prodi'],
+                  ),
+                  items: items
+                      .map(
+                        (prodi) => DropdownMenuItem<String>(
+                          value: prodi,
+                          child: Text(prodi),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() => _selectedProdi = value);
+                  },
+                  validator: _required,
+                );
+              },
             ),
             const SizedBox(height: 12),
             TextFormField(

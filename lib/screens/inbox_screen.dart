@@ -39,6 +39,25 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
+  Future<void> _delete(
+    AppNotification notification,
+    List<AppNotification> items,
+  ) async {
+    // Hapus dari daftar lokal dulu agar Dismissible tidak error
+    // saat menunggu respons backend.
+    setState(() => items.remove(notification));
+    try {
+      await ApiService.deleteNotification(notification.id);
+      if (mounted) await _reload();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+      await _reload();
+    }
+  }
+
   Future<void> _open(AppNotification notification) async {
     await Navigator.push(
       context,
@@ -118,7 +137,21 @@ class _InboxScreenState extends State<InboxScreen> {
                               const Divider(height: 1),
                           itemBuilder: (context, index) {
                             final notification = items[index];
-                            return ListTile(
+                            return Dismissible(
+                              key: ValueKey(notification.id),
+                              direction: DismissDirection.endToStart,
+                              background: Container(
+                                color: Colors.red,
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 20),
+                                child: const Icon(
+                                  Icons.delete,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              onDismissed: (_) =>
+                                  _delete(notification, items),
+                              child: ListTile(
                               leading: CircleAvatar(
                                 backgroundColor: notification.isRead
                                     ? Colors.grey.shade300
@@ -174,7 +207,8 @@ class _InboxScreenState extends State<InboxScreen> {
                                         },
                                       ),
                                     ),
-                              onTap: () => _open(notification),
+                                onTap: () => _open(notification),
+                              ),
                             );
                           },
                         ),

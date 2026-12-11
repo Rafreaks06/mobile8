@@ -31,7 +31,13 @@ class ApiException implements Exception {
 class ApiService {
   ApiService._();
 
-  static Future<Map<String, String>> _headers() async {
+  static Future<Map<String, String>> _headers({bool auth = true}) async {
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    if (!auth) return headers;
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       throw ApiException('Anda belum login', statusCode: 401);
@@ -39,11 +45,8 @@ class ApiService {
 
     // getIdToken() memperbarui token otomatis jika sudah kedaluwarsa.
     final idToken = await user.getIdToken();
-    return {
-      'Authorization': 'Bearer $idToken',
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
+    headers['Authorization'] = 'Bearer $idToken';
+    return headers;
   }
 
   /// Kirim request lalu kembalikan JSON respons.
@@ -52,9 +55,10 @@ class ApiService {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    bool auth = true,
   }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}$path');
-    final headers = await _headers();
+    final headers = await _headers(auth: auth);
     final encoded = body == null ? null : jsonEncode(body);
 
     http.Response response;
@@ -188,5 +192,16 @@ class ApiService {
   /// PATCH /api/me/notifications/read-all
   static Future<void> markAllAsRead() async {
     await _send('PATCH', '/me/notifications/read-all');
+  }
+
+  /// DELETE /api/me/notifications/{id} — hapus dari kotak masuk.
+  static Future<void> deleteNotification(int notificationId) async {
+    await _send('DELETE', '/me/notifications/$notificationId');
+  }
+
+  /// GET /api/prodi-list — daftar prodi tetap, tanpa autentikasi.
+  static Future<List<String>> getProdiList() async {
+    final json = await _send('GET', '/prodi-list', auth: false);
+    return (json['data'] as List).map((item) => item.toString()).toList();
   }
 }
