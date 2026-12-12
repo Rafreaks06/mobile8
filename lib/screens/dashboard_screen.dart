@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +28,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   late Future<UserProfile> _profileFuture;
   int _unread = 0;
+  StreamSubscription<RemoteMessage>? _messageSub;
   bool _isSubscribed = true;
   bool _topicBusy = false;
 
@@ -33,6 +36,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _profileFuture = _syncWithBackend();
+    _messageSub = NotificationService.onForegroundMessage.listen(
+      (_) => _loadUnread(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _messageSub?.cancel();
+    super.dispose();
   }
 
   Future<UserProfile> _syncWithBackend() async {
@@ -40,8 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     // Gagal mendaftarkan device tidak membuat seluruh Dashboard error.
     try {
-      // ignore: deprecated_member_use
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await NotificationService.getToken();
       if (token != null) await ApiService.registerDevice(token);
     } catch (e) {
       debugPrint('[API] Gagal mendaftarkan device: $e');
@@ -85,8 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _logout() async {
     // Hapus device sebelum signOut karena request backend butuh ID token.
     try {
-      // ignore: deprecated_member_use
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await NotificationService.getToken();
       if (token != null) await ApiService.unregisterDevice(token);
     } catch (e) {
       debugPrint('[API] Gagal menghapus device: $e');
