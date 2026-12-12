@@ -1,54 +1,65 @@
-# Tugas FCM — mobile8
+# Tugas Materi 9 — Flutter Memakai REST API
 
-Tugas FCM (Materi 9 §12): notifikasi push Firebase di Flutter + backend Python pengirim.
-Branch `Tugas`, Firebase projectraf (`projectraf-a8d78`).
+Branch `Tugas`, Firebase projectraf (`projectraf-a8d78`), backend
+`notification_api`.
 
-## Fitur
+## Yang Dikerjakan
 
-- Backend Python pengirim notifikasi (via token, topic, atau UID)
-- Ikon detail jadi keranjang kalau data `kategori == 'promo'`
-- Tombol Subscribe / Unsubscribe topic `kelas`
-- Token FCM disimpan ke Firestore `users/{uid}`
-- Gambar di notifikasi lewat field `image`
-
-## Struktur
-
-```
-backend/
-  app.py                  # server Flask pengirim FCM
-  requirements.txt        # flask, google-auth, requests, firebase-admin
-  templates/
-    index.html            # form kirim notifikasi
-lib/
-  main.dart               # onBackgroundMessage, NotificationService.init()
-  notification_service.dart
-  notification_detail_screen.dart
-  fcm_token_card.dart
-  screens/
-    user_info_screen.dart # dashboard + tombol subscribe/unsubscribe
-```
+- Package `http`, izin INTERNET, dan cleartext untuk backend lokal
+- `ApiConfig` dengan `--dart-define=API_BASE_URL`
+- Model `UserProfile` dan `AppNotification` beserta unit test
+- `ApiService` dengan Firebase ID Token sebagai Bearer token
+- Dashboard menggantikan UserInfoScreen
+- Halaman Profil dan Kotak Masuk
+- Detail notifikasi menandai status dibaca ke backend
+- Latihan A: gambar notifikasi di Inbox dan Detail
+- Latihan B: hapus notifikasi dari Kotak Masuk
+- Latihan C: dropdown program studi dari `/api/prodi-list`
+- Sinkronisasi token FCM saat token berubah
+- Subscribe/unsubscribe topic `kelas` dan gambar home dipertahankan
 
 ## Cara Menjalankan
 
-Backend (butuh Python 3.10+):
+Backend:
 
 ```bash
-cd backend
-pip install -r requirements.txt
+cd notification_api
 python app.py
 ```
 
-Buka `http://localhost:5000`. Butuh `backend/service-account.json` (jangan di-commit).
-
-Aplikasi (Android):
+Aplikasi emulator:
 
 ```bash
-git pull
 flutter pub get
 flutter run
 ```
 
+Aplikasi HP fisik atau ngrok:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://ALAMAT-NGROK/api
+```
+
+Ganti `ALAMAT-NGROK` dengan alamat tunnel yang sedang aktif dan pastikan
+diakhiri `/api`.
+
+## Checklist Pengujian
+
+- [ ] Login dan Dashboard tampil
+- [ ] User serta device muncul di Web Admin
+- [ ] Profil bisa diubah dan terlihat di Web Admin
+- [ ] Push foreground, background, dan terminated masuk
+- [ ] Badge Kotak Masuk bertambah dan berkurang setelah dibaca
+- [ ] Gambar tampil di Inbox, Detail, dan Dashboard
+- [ ] Geser kiri menghapus notifikasi dari Kotak Masuk
+- [ ] Dropdown prodi terisi dari backend
+- [ ] Logout menghapus device dari backend
+- [ ] `flutter test` lulus
+
 ## Catatan
 
-- Key service-account lama harus dirotasi sebelum pengujian (sempat terpapar saat push tahap 1).
-- Database Firestore rencananya dihapus setelah tugas selesai.
+- Hasil pengujian belum diklaim sebelum checklist di atas dijalankan.
+- Jangan commit `.env`, `service-account.json`, API key, token, atau
+  alamat ngrok pribadi.
+- `lib/screens/user_info_screen.dart` sudah tidak dipakai, tetapi file
+  lama masih tertinggal di repo.
