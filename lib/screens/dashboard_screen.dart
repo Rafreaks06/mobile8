@@ -29,7 +29,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late Future<UserProfile> _profileFuture;
   int _unread = 0;
   StreamSubscription<RemoteMessage>? _messageSub;
-  bool _isSubscribed = true;
+  bool _isSubscribed = NotificationService.isSubscribedToKelas;
   bool _topicBusy = false;
 
   @override
@@ -113,6 +113,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       } else {
         await FirebaseMessaging.instance.unsubscribeFromTopic('kelas');
       }
+      NotificationService.isSubscribedToKelas = subscribe;
       if (mounted) setState(() => _isSubscribed = subscribe);
     } catch (e) {
       if (mounted) {

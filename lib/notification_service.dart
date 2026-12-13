@@ -35,6 +35,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class NotificationService {
   NotificationService._();
 
+  /// Status langganan topic "kelas" yang terakhir diketahui.
+  /// Dipakai Dashboard agar tombol tidak menampilkan status yang salah.
+  static bool isSubscribedToKelas = true;
+
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotif =
       FlutterLocalNotificationsPlugin();
@@ -110,7 +114,13 @@ class NotificationService {
     });
 
     // 4. Subscribe ke topic "kelas" (untuk kirim ke banyak device sekaligus)
-    await _messaging.subscribeToTopic('kelas');
+    try {
+      await _messaging.subscribeToTopic('kelas');
+      isSubscribedToKelas = true;
+    } catch (e) {
+      isSubscribedToKelas = false;
+      debugPrint('[FCM] Gagal subscribe topic kelas: $e');
+    }
 
     // 5. FOREGROUND: pesan masuk saat aplikasi sedang dibuka
     FirebaseMessaging.onMessage.listen(_showForegroundNotification);
@@ -146,7 +156,9 @@ class NotificationService {
     if (notification == null) return;
 
     // Simpan gambar notifikasi supaya langsung muncul di Home.
-    final imageUrl = notification.imageUrl;
+    // Sejak firebase_messaging 16, gambar ada di properti per-platform.
+    final imageUrl =
+        notification.android?.imageUrl ?? notification.apple?.imageUrl;
     if (imageUrl != null && imageUrl.isNotEmpty) {
       latestNotificationImage.value = imageUrl;
     }
@@ -175,7 +187,8 @@ class NotificationService {
       'title': message.notification?.title ?? '-',
       'body': message.notification?.body ?? '-',
       ...message.data,
-      'image': message.notification?.imageUrl,
+      'image': message.notification?.android?.imageUrl ??
+          message.notification?.apple?.imageUrl,
     };
   }
 

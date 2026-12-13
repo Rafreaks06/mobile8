@@ -17,6 +17,8 @@ Branch `Tugas`, Firebase projectraf (`projectraf-a8d78`), backend
 - Latihan C: dropdown program studi dari `/api/prodi-list`
 - Sinkronisasi token FCM saat token berubah
 - Subscribe/unsubscribe topic `kelas` dan gambar home dipertahankan
+- Fitur tambahan: kirim notifikasi ke beberapa device terpilih dari web admin
+  (`target_type: "devices"`), tanpa menempel token FCM di browser
 
 ## Cara Menjalankan
 
@@ -54,12 +56,19 @@ diakhiri `/api`.
 - [ ] Geser kiri menghapus notifikasi dari Kotak Masuk
 - [ ] Dropdown prodi terisi dari backend
 - [ ] Logout menghapus device dari backend
+- [ ] Kirim ke 3 device terpilih dari web admin
+- [ ] Tiga emulator menerima notifikasi yang sama
 - [ ] `flutter test` lulus
+
+## Dokumentasi Pengujian
+
+Langkah lengkap dan daftar screenshot ada di
+[`docs/pengujian/PENGUJIAN-MULTI-DEVICE.md`](docs/pengujian/PENGUJIAN-MULTI-DEVICE.md).
 
 ## Catatan
 
 - Hasil pengujian belum diklaim sebelum checklist di atas dijalankan.
 - Jangan commit `.env`, `service-account.json`, API key, token, atau
   alamat ngrok pribadi.
-- `lib/screens/user_info_screen.dart` sudah tidak dipakai, tetapi file
-  lama masih tertinggal di repo.
+- `lib/screens/user_info_screen.dart` sudah dihapus karena Dashboard
+  menggantikannya.

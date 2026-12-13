@@ -17,6 +17,8 @@ Aplikasi Flutter Materi 9 yang terhubung ke backend
 - Gambar notifikasi tampil di Kotak Masuk, Detail, dan Dashboard
 - Subscribe/unsubscribe topic `kelas`
 - Logout menghapus device dari backend sebelum sign out
+- Web admin bisa mengirim ke beberapa device sekaligus lewat pilihan
+  **Beberapa device** (token FCM diambil dari database)
 
 ## Struktur Materi 9
 
@@ -33,7 +35,6 @@ lib/
     dashboard_screen.dart        # sinkron login/device, badge, logout
     profile_screen.dart          # ubah profil + dropdown prodi
     inbox_screen.dart            # kotak masuk + hapus notifikasi
-    user_info_screen.dart        # lama, sudah tidak dipakai Dashboard
   notification_service.dart      # FCM foreground/background/token refresh
   notification_detail_screen.dart
   fcm_token_card.dart
@@ -106,7 +107,7 @@ Status diisi setelah pengujian end-to-end benar-benar dilakukan.
 | No | Pengujian | Hasil yang diharapkan | Status |
 |---|---|---|---|
 | 1 | Login di aplikasi | Dashboard tampil | Belum dites |
-| 2 | Web Admin -> Data User | User muncul dengan 1 device | Belum dites |
+| 2 | Web Admin -> Data User | User muncul dengan device terdaftar | Belum dites |
 | 3 | Web Admin -> Device | Device Android muncul | Belum dites |
 | 4 | Ubah NIM, prodi, angkatan lalu simpan | Dashboard dan Web Admin berubah | Belum dites |
 | 5 | Kirim notifikasi dari Web Admin | Push masuk dan badge bertambah | Belum dites |
@@ -116,12 +117,17 @@ Status diisi setelah pengujian end-to-end benar-benar dilakukan.
 | 9 | Pilih prodi dari dropdown | Profil tersimpan dengan prodi valid | Belum dites |
 | 10 | Matikan backend lalu refresh Inbox | Error dan tombol Coba lagi tampil | Belum dites |
 | 11 | Logout | Device hilang dari Web Admin | Belum dites |
-| 12 | Jalankan `flutter test` | Unit test model lulus | Belum dites |
+| 12 | Jalankan `flutter test` | Unit test model lulus | Lulus (13 Des 2026, 3 test) |
+| 13 | Web Admin → Beberapa device, pilih 3 emulator | `device_count` 3 dan push masuk ke 3 device | Belum dites |
+| 14 | Kirim tanpa memilih device | Web admin menolak dan API mengembalikan 422 | Belum dites |
+| 15 | Tiga emulator membuka Kotak Masuk | Notifikasi yang sama tampil di ketiganya | Belum dites |
+
+Dokumentasi langkah dan screenshot pengujian multi-device:
+[`docs/pengujian/PENGUJIAN-MULTI-DEVICE.md`](docs/pengujian/PENGUJIAN-MULTI-DEVICE.md)
 
 ## Catatan
 
-- `UserInfoScreen` lama masih ada di repo tetapi sudah tidak dipakai;
-  Dashboard adalah layar setelah login.
+- `DashboardScreen` adalah pengganti `UserInfoScreen`; file lama sudah dihapus.
 - `FcmTokenCard` masih menyimpan token ke Firestore untuk kebutuhan
   tugas sebelumnya.
 - `usesCleartextTraffic` hanya untuk backend lokal HTTP. Aplikasi
