@@ -150,33 +150,6 @@ Detail notifikasi:
 
 ![Detail notifikasi](docs/pengujian/gambar/04-detail-notifikasi.png)
 
-## Perubahan Terakhir
-
-### mobile8 (branch `Tugas`)
-
-- [`968d6b74`](https://github.com/Rafreaks06/mobile8/commit/968d6b7408393ae4c2e472768ffa5403790baf4f)
-  — notifikasi bergambar di tray (`BigPictureStyle`, unduh gambar
-  dicoba ulang 3 kali) dan bukti uji 3 emulator
-- [`70a55842`](https://github.com/Rafreaks06/mobile8/commit/70a55842f31bf22d221693cd27cc1e79a3f004f3)
-  — perbaiki build FCM 16 dan uji multi-device
-- [`5ef19261`](https://github.com/Rafreaks06/mobile8/commit/5ef19261c5c58e58c63f8b10f08f2dd0b6b9ff89)
-  — Materi 9: README dan hasil pengujian
-
-Riwayat lengkap:
-https://github.com/Rafreaks06/mobile8/commits/Tugas/
-
-### notification_api (branch `main`)
-
-- [`8670e079`](https://github.com/Rafreaks06/notification_api/commit/8670e079)
-  — cegah error 500 duplicate `firebase_uid` saat login bersamaan
-- [`4ad0eabe`](https://github.com/Rafreaks06/notification_api/commit/4ad0eabe)
-  — kirim notifikasi ke beberapa device dan lengkapi dokumentasi
-- [`24e3d369`](https://github.com/Rafreaks06/notification_api/commit/24e3d369)
-  — Latihan 9: endpoint hapus notifikasi dan daftar prodi
-
-Riwayat lengkap:
-https://github.com/Rafreaks06/notification_api/commits/main/
-
 ## Catatan
 
 - `DashboardScreen` adalah pengganti `UserInfoScreen`; file lama sudah dihapus.
