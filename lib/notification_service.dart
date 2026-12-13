@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:mobile8/api/api_service.dart';
 import 'package:mobile8/firebase_options.dart';
@@ -147,6 +149,37 @@ class NotificationService {
   }
 
   /// Menampilkan notifikasi saat aplikasi di FOREGROUND.
+  /// Unduh gambar notifikasi supaya bisa ditampilkan di system tray.
+  /// Android tidak bisa memuat URL langsung, jadi byte-nya diunduh dulu.
+  /// Dicoba beberapa kali karena jaringan emulator kadang gagal sesaat.
+  static Future<Uint8List?> _downloadImage(
+    String url, {
+    int maxAttempts = 3,
+  }) async {
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        final response = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 20));
+        if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+          return response.bodyBytes;
+        }
+        debugPrint(
+          '[FCM] Gambar gagal diunduh (status ${response.statusCode}), '
+          'percobaan $attempt/$maxAttempts',
+        );
+      } catch (e) {
+        debugPrint(
+          '[FCM] Gambar gagal diunduh: $e (percobaan $attempt/$maxAttempts)',
+        );
+      }
+      if (attempt < maxAttempts) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
+    }
+    return null;
+  }
+
   /// Android TIDAK menampilkan notifikasi FCM secara otomatis
   /// jika aplikasi sedang dibuka, jadi kita tampilkan sendiri.
   static Future<void> _showForegroundNotification(RemoteMessage message) async {
@@ -163,6 +196,22 @@ class NotificationService {
       latestNotificationImage.value = imageUrl;
     }
 
+    // Unduh gambar agar notifikasi tampil sebagai kartu bergambar
+    // (bukan teks polos) di notification tray.
+    Uint8List? imageBytes;
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      imageBytes = await _downloadImage(imageUrl);
+    }
+
+    final bigPicture = imageBytes == null
+        ? null
+        : BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(imageBytes),
+            contentTitle: notification.title,
+            summaryText: notification.body,
+            hideExpandedLargeIcon: true,
+          );
+
     await _localNotif.show(
       id: notification.hashCode,
       title: notification.title,
@@ -175,6 +224,7 @@ class NotificationService {
           importance: Importance.max,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
+          styleInformation: bigPicture,
         ),
       ),
       payload: jsonEncode(_messageToMap(message)),

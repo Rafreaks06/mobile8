@@ -15,6 +15,8 @@ Aplikasi Flutter Materi 9 yang terhubung ke backend
 - Notifikasi ditandai dibaca saat Detail dibuka
 - Notifikasi bisa dihapus dari Kotak Masuk dengan geser ke kiri
 - Gambar notifikasi tampil di Kotak Masuk, Detail, dan Dashboard
+- Notifikasi bergambar juga tampil di notification tray (`BigPictureStyle`)
+  dengan unduhan gambar yang dicoba ulang sampai 3 kali
 - Subscribe/unsubscribe topic `kelas`
 - Logout menghapus device dari backend sebelum sign out
 - Web admin bisa mengirim ke beberapa device sekaligus lewat pilihan
@@ -106,21 +108,21 @@ Status diisi setelah pengujian end-to-end benar-benar dilakukan.
 
 | No | Pengujian | Hasil yang diharapkan | Status |
 |---|---|---|---|
-| 1 | Login di aplikasi | Dashboard tampil | Belum dites |
-| 2 | Web Admin -> Data User | User muncul dengan device terdaftar | Belum dites |
-| 3 | Web Admin -> Device | Device Android muncul | Belum dites |
-| 4 | Ubah NIM, prodi, angkatan lalu simpan | Dashboard dan Web Admin berubah | Belum dites |
-| 5 | Kirim notifikasi dari Web Admin | Push masuk dan badge bertambah | Belum dites |
-| 6 | Buka notifikasi dari Kotak Masuk | Detail tampil dan status menjadi dibaca | Belum dites |
-| 7 | Kirim notifikasi bergambar | Gambar tampil di Inbox, Detail, Dashboard | Belum dites |
+| 1 | Login di aplikasi | Dashboard tampil | Lulus (13 Des 2026) |
+| 2 | Web Admin -> Data User | User muncul dengan device terdaftar | Lulus (3 device, 3 akun uji) |
+| 3 | Web Admin -> Device | Device Android muncul | Lulus (device id 7, 12, 14) |
+| 4 | Ubah NIM, prodi, angkatan lalu simpan | Dashboard dan Web Admin berubah | Lulus (NIM 1124160001–0003) |
+| 5 | Kirim notifikasi dari Web Admin | Push masuk dan badge bertambah | Lulus (badge 1 → 2) |
+| 6 | Buka notifikasi dari Kotak Masuk | Detail tampil dan status menjadi dibaca | Lulus |
+| 7 | Kirim notifikasi bergambar | Gambar tampil di Inbox, Detail, Dashboard | Lulus (tray, inbox, detail) |
 | 8 | Geser notifikasi ke kiri | Notifikasi hilang dari Kotak Masuk | Belum dites |
 | 9 | Pilih prodi dari dropdown | Profil tersimpan dengan prodi valid | Belum dites |
-| 10 | Matikan backend lalu refresh Inbox | Error dan tombol Coba lagi tampil | Belum dites |
-| 11 | Logout | Device hilang dari Web Admin | Belum dites |
+| 10 | Matikan backend lalu refresh Inbox | Error dan tombol Coba lagi tampil | Lulus (lihat catatan) |
+| 11 | Logout | Device hilang dari Web Admin | Lulus (device id 8 terhapus) |
 | 12 | Jalankan `flutter test` | Unit test model lulus | Lulus (13 Des 2026, 3 test) |
-| 13 | Web Admin → Beberapa device, pilih 3 emulator | `device_count` 3 dan push masuk ke 3 device | Belum dites |
-| 14 | Kirim tanpa memilih device | Web admin menolak dan API mengembalikan 422 | Belum dites |
-| 15 | Tiga emulator membuka Kotak Masuk | Notifikasi yang sama tampil di ketiganya | Belum dites |
+| 13 | Web Admin → Beberapa device, pilih 3 emulator | `device_count` 3 dan push masuk ke 3 device | Lulus (sent 3, gagal 0) |
+| 14 | Kirim tanpa memilih device | Web admin menolak dan API mengembalikan 422 | Lulus |
+| 15 | Tiga emulator membuka Kotak Masuk | Notifikasi yang sama tampil di ketiganya | Lulus |
 
 Dokumentasi langkah dan screenshot pengujian multi-device:
 [`docs/pengujian/PENGUJIAN-MULTI-DEVICE.md`](docs/pengujian/PENGUJIAN-MULTI-DEVICE.md)
