@@ -3,6 +3,11 @@
 Aplikasi Flutter Materi 9 yang terhubung ke backend
 `notification_api` (Flask + MySQL + Web Admin).
 
+- Repo aplikasi (branch `Tugas`):
+  https://github.com/Rafreaks06/mobile8/tree/Tugas
+- Repo backend:
+  https://github.com/Rafreaks06/notification_api
+
 ## Fitur
 
 - Login email/password dengan Firebase Authentication
@@ -124,8 +129,53 @@ Status diisi setelah pengujian end-to-end benar-benar dilakukan.
 | 14 | Kirim tanpa memilih device | Web admin menolak dan API mengembalikan 422 | Lulus |
 | 15 | Tiga emulator membuka Kotak Masuk | Notifikasi yang sama tampil di ketiganya | Lulus |
 
-Dokumentasi langkah dan screenshot pengujian multi-device:
+Dokumentasi langkah pengujian multi-device:
 [`docs/pengujian/PENGUJIAN-MULTI-DEVICE.md`](docs/pengujian/PENGUJIAN-MULTI-DEVICE.md)
+
+### Bukti Screenshot Pengujian
+
+Dashboard di 3 emulator:
+
+![Dashboard 3 emulator](docs/pengujian/gambar/01-dashboard-3-emulator.png)
+
+Notifikasi bergambar di notification tray 3 emulator:
+
+![Notifikasi bergambar 3 emulator](docs/pengujian/gambar/02-notifikasi-bergambar-3-emulator.png)
+
+Kotak Masuk di 3 emulator:
+
+![Kotak masuk 3 emulator](docs/pengujian/gambar/03-inbox-3-emulator.png)
+
+Detail notifikasi:
+
+![Detail notifikasi](docs/pengujian/gambar/04-detail-notifikasi.png)
+
+## Perubahan Terakhir
+
+### mobile8 (branch `Tugas`)
+
+- [`968d6b74`](https://github.com/Rafreaks06/mobile8/commit/968d6b7408393ae4c2e472768ffa5403790baf4f)
+  — notifikasi bergambar di tray (`BigPictureStyle`, unduh gambar
+  dicoba ulang 3 kali) dan bukti uji 3 emulator
+- [`70a55842`](https://github.com/Rafreaks06/mobile8/commit/70a55842f31bf22d221693cd27cc1e79a3f004f3)
+  — perbaiki build FCM 16 dan uji multi-device
+- [`5ef19261`](https://github.com/Rafreaks06/mobile8/commit/5ef19261c5c58e58c63f8b10f08f2dd0b6b9ff89)
+  — Materi 9: README dan hasil pengujian
+
+Riwayat lengkap:
+https://github.com/Rafreaks06/mobile8/commits/Tugas/
+
+### notification_api (branch `main`)
+
+- [`8670e079`](https://github.com/Rafreaks06/notification_api/commit/8670e079)
+  — cegah error 500 duplicate `firebase_uid` saat login bersamaan
+- [`4ad0eabe`](https://github.com/Rafreaks06/notification_api/commit/4ad0eabe)
+  — kirim notifikasi ke beberapa device dan lengkapi dokumentasi
+- [`24e3d369`](https://github.com/Rafreaks06/notification_api/commit/24e3d369)
+  — Latihan 9: endpoint hapus notifikasi dan daftar prodi
+
+Riwayat lengkap:
+https://github.com/Rafreaks06/notification_api/commits/main/
 
 ## Catatan
 
@@ -134,3 +184,4 @@ Dokumentasi langkah dan screenshot pengujian multi-device:
   tugas sebelumnya.
 - `usesCleartextTraffic` hanya untuk backend lokal HTTP. Aplikasi
   produksi sebaiknya memakai HTTPS.
+
