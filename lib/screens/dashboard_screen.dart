@@ -8,6 +8,7 @@ import 'package:mobile8/fcm_token_card.dart';
 import 'package:mobile8/models/activity.dart';
 import 'package:mobile8/models/app_notification.dart';
 import 'package:mobile8/models/chat.dart';
+import 'package:mobile8/models/run.dart';
 import 'package:mobile8/models/user_profile.dart';
 import 'package:mobile8/notification_detail_screen.dart';
 import 'package:mobile8/notification_service.dart';
@@ -16,6 +17,8 @@ import 'package:mobile8/screens/chat_room_screen.dart';
 import 'package:mobile8/screens/contacts_screen.dart';
 import 'package:mobile8/screens/inbox_screen.dart';
 import 'package:mobile8/screens/profile_screen.dart';
+import 'package:mobile8/screens/run_history_screen.dart';
+import 'package:mobile8/screens/run_screen.dart';
 import 'package:mobile8/widgets/chat_widgets.dart';
 import 'package:mobile8/widgets/dashboard_widgets.dart';
 
@@ -26,6 +29,7 @@ import 'package:mobile8/widgets/dashboard_widgets.dart';
 ///   2. POST /api/me/devices   → FCM token HP ini didaftarkan ke backend
 ///   3. GET  /api/me/notifications → notifikasi terbaru + jumlah belum dibaca
 ///   4. GET  /api/me/chats → daftar chat + jumlah pesan belum dibaca ([Materi 10])
+///   5. GET  /api/me/runs?limit=1 → total jarak lari untuk kartu Lari ([Materi 12])
 ///
 /// [Materi 10] Tampilan ala WhatsApp: sapaan, kartu Chat, Statistik,
 /// Aktivitas Terbaru, dan Aksi Cepat. Logout & FCM token pindah ke menu (i).
@@ -44,6 +48,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late Future<UserProfile> _profileFuture;
   NotificationPage? _notifs; // notifikasi terbaru + unreadCount
   ChatList? _chats; // [Materi 10] daftar chat + totalUnread
+  RunTotals? _runTotals; // [Materi 12] total lari untuk kartu Lari
   StreamSubscription? _messageSub;
   Timer? _refreshTimer;
   bool _isSubscribed = NotificationService.isSubscribedToKelas;
@@ -99,6 +104,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } on ApiException catch (e) {
       debugPrint('[API] Gagal memuat jumlah chat belum dibaca: $e');
     }
+    // [Materi 12] total lari (cukup 1 lari, yang dibutuhkan hanya summary)
+    try {
+      final runs = await ApiService.getRuns(limit: 1);
+      if (mounted) setState(() => _runTotals = runs.totals);
+    } on ApiException catch (e) {
+      debugPrint('[API] Gagal memuat ringkasan lari: $e');
+    }
   }
 
   void _retry() => setState(() => _profileFuture = _syncWithBackend());
@@ -136,6 +148,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// [Materi 10]
   Future<void> _openChats() => _go(const ChatListScreen());
+
+  /// [Materi 12]
+  Future<void> _openRun() => _go(const RunScreen());
+  Future<void> _openRunHistory() => _go(const RunHistoryScreen());
 
   Future<void> _openActivity(RecentActivity a) {
     if (a.kind == ActivityKind.chat) {
@@ -429,6 +445,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 const Icon(Icons.chevron_right, color: Colors.black45),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
+          // [Materi 12] kartu Lari: buka pelacak, atau langsung ke Riwayat
+          DashboardCard(
+            onTap: _openRun,
+            child: Row(
+              children: [
+                IconBubble(icon: Icons.directions_run, color: Colors.deepOrange.shade700),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Lari', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(
+                        (_runTotals?.totalRuns ?? 0) > 0
+                            ? 'Total ${formatJarak(_runTotals!.totalDistanceM)} km • ${_runTotals!.totalRuns} lari'
+                            : 'Lacak jarak, waktu & pace lari Anda',
+                        style: const TextStyle(color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(onPressed: _openRunHistory, child: const Text('Riwayat')),
               ],
             ),
           ),
